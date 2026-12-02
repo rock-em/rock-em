@@ -37,6 +37,15 @@ type CatalogProblem struct {
 // importer, stay invisible. Writes through the API reset the cache right away.
 const catalogTTL = 30 * time.Second
 
+// After a failed rebuild the old copy is served for catalogRetry before the
+// database is tried again, so an outage costs one query per interval instead of
+// one per request, each waiting on the lock. A rebuild gets its own deadline
+// and is not cancelled when the client that triggered it disconnects.
+const (
+	catalogRetry   = 5 * time.Second
+	catalogTimeout = 10 * time.Second
+)
+
 type catalogCache struct {
 	mu       sync.Mutex
 	body, gz []byte
@@ -94,12 +103,15 @@ func (h *Handler) encodedCatalog(ctx context.Context) (body, gz []byte, etag str
 	if c.body != nil && time.Since(c.built) < catalogTTL {
 		return c.body, c.gz, c.etag, nil
 	}
+	ctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), catalogTimeout)
+	defer cancel()
 	catalog, err := h.loadCatalog(ctx)
 	if err == nil {
 		body, err = json.Marshal(catalog)
 	}
 	if err != nil {
 		if c.body != nil {
+			c.built = time.Now().Add(catalogRetry - catalogTTL)
 			return c.body, c.gz, c.etag, nil
 		}
 		return nil, nil, "", err
