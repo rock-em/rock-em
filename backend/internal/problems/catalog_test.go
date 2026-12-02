@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"net/http/httptest"
 	"testing"
+	"time"
 
 	"github.com/rock-em/rock-em/backend/internal/testutil"
 )
@@ -74,5 +75,32 @@ func TestCatalogListsEveryTopicAndRevalidates(t *testing.T) {
 	h.Catalog(w, httptest.NewRequest("GET", "/api/catalog", nil))
 	if w.Header().Get("ETag") == etag {
 		t.Fatal("expected a rebuilt catalog without the deleted problem")
+	}
+}
+
+func TestCatalogSurvivesCancelledClientsAndOutages(t *testing.T) {
+	db := testutil.NewTestDB(t)
+	h := NewHandler(db)
+
+	// The first request builds the catalog even if its client has gone away.
+	ctx, cancel := context.WithCancel(t.Context())
+	cancel()
+	w := httptest.NewRecorder()
+	h.Catalog(w, httptest.NewRequest("GET", "/api/catalog", nil).WithContext(ctx))
+	if w.Code != 200 {
+		t.Fatalf("cancelled client aborted the shared rebuild: %d %s", w.Code, w.Body.String())
+	}
+	etag := w.Header().Get("ETag")
+
+	// With the database gone, the old copy is served and the next attempt waits.
+	h.catalog.reset()
+	db.Close()
+	w = httptest.NewRecorder()
+	h.Catalog(w, httptest.NewRequest("GET", "/api/catalog", nil))
+	if w.Code != 200 || w.Header().Get("ETag") != etag {
+		t.Fatalf("expected the last good catalog during an outage, got %d", w.Code)
+	}
+	if age := time.Since(h.catalog.built); age > catalogTTL-catalogRetry+time.Second {
+		t.Fatalf("failed rebuild should back off for %v, but the cache is %v old", catalogRetry, age)
 	}
 }
