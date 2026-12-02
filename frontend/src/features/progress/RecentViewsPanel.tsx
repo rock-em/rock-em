@@ -3,9 +3,9 @@ import { Link } from "../../lib/Link";
 import { usePractice } from "../practice/context";
 import { difficultyLabel } from "../problems/model";
 import { clearRecentViews, readRecentViews, resolveRecentViews } from "./recentViews";
-import "./RecentViews.css";
+import "./RecentViewsPanel.css";
 
-export function RecentViews() {
+export function RecentViewsPanel() {
   const { problems, generated, solved } = usePractice();
   const [ids, setIds] = useState(readRecentViews);
   const recent = resolveRecentViews(ids, [...problems, ...generated]);

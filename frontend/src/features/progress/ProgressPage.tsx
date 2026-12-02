@@ -5,9 +5,9 @@ import { usePractice } from "../practice/context";
 import { difficulties, difficultyLabel } from "../problems/model";
 import { ActivityHeatmap } from "./ActivityHeatmap";
 import { AdaptivePractice } from "./AdaptivePractice";
-import { RecentViews } from "./RecentViews";
+import { RecentViewsPanel } from "./RecentViewsPanel";
 import { useAttempts } from "./attempts";
-import { WeeklyGoal } from "./WeeklyGoal";
+import { WeeklyGoalCard } from "./WeeklyGoalCard";
 import "./ProgressPage.css";
 
 const TOPIC_ROWS = 10;
@@ -61,7 +61,7 @@ export function ProgressPage() {
         </span>
       </div>
 
-      <WeeklyGoal history={history} />
+      <WeeklyGoalCard history={history} />
       <ActivityHeatmap />
 
       {!started && (
@@ -73,7 +73,7 @@ export function ProgressPage() {
 
       <AdaptivePractice problems={problems} onSelectProblem={(id) => navigate(`/problems/${id}`)} />
 
-      <RecentViews />
+      <RecentViewsPanel />
 
       <h2>Solved by difficulty</h2>
       <table className="plain-table review-table">

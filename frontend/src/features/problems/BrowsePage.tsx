@@ -6,7 +6,7 @@ import { applyFilters, isFiltered, PAGE_SIZE, readFilters, writeFilters, type Fi
 import { difficulties, difficultyLabel } from "./model";
 import { BookmarkButton } from "./BookmarkButton";
 import { useBookmarks } from "./useBookmarks";
-import { DailyChallenge } from "./DailyChallenge";
+import { DailyChallengeCard } from "./DailyChallengeCard";
 import "./BrowsePage.css";
 
 // three.js is most of the sculpture's weight. Loading it apart from the page
@@ -74,7 +74,7 @@ export function BrowsePage() {
         </Suspense>
       </div>
 
-      <DailyChallenge />
+      <DailyChallengeCard />
 
       <div className="filters">
         <input
