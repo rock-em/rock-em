@@ -3,9 +3,9 @@ import { Link } from "../../lib/Link";
 import { usePractice } from "../practice/context";
 import { challengeDay, dailyChallenge } from "./dailyChallenge";
 import { difficultyLabel } from "./model";
-import "./DailyChallenge.css";
+import "./DailyChallengeCard.css";
 
-export function DailyChallenge() {
+export function DailyChallengeCard() {
   const { problems, solved } = usePractice();
   const [day, setDay] = useState(() => challengeDay(new Date()));
 

@@ -10,11 +10,11 @@ import {
   weekBounds,
   weeklyProgress,
 } from "./weeklyGoal";
-import "./WeeklyGoal.css";
+import "./WeeklyGoalCard.css";
 
 const dateLabel = new Intl.DateTimeFormat(undefined, { month: "short", day: "numeric" });
 
-export function WeeklyGoal({ history }: { history: AttemptHistory }) {
+export function WeeklyGoalCard({ history }: { history: AttemptHistory }) {
   const [goal, setGoal] = useState(loadWeeklyGoal);
   const [now, setNow] = useState(() => new Date());
 
