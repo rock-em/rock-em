@@ -2,6 +2,7 @@ import { difficultyLabel, type Problem } from "../problems/model";
 import { LazyCodeEditor } from "./LazyCodeEditor";
 import { Pane } from "./Pane";
 import { InlineText, Prose } from "./Prose";
+import { StudyNotes } from "./StudyNotes";
 
 export function ProblemStatement({ problem, solved }: { problem: Problem; solved: boolean }) {
   return (
@@ -22,6 +23,8 @@ export function ProblemStatement({ problem, solved }: { problem: Problem; solved
         </span>
         {solved && <span className="solved-label">✓ Solved</span>}
         <Prose className="problem-description" text={problem.description} />
+
+        <StudyNotes key={problem.id} problemId={problem.id} />
 
         <h2>Examples</h2>
         {problem.examples.map((example, index) => (
