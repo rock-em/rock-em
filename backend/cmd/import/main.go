@@ -16,9 +16,10 @@ import (
 
 func main() {
 	dryRun := flag.Bool("dry-run", false, "only report what would be imported")
+	update := flag.Bool("update", false, "refresh problems from earlier imports that haven't been edited since")
 	flag.Parse()
 	if flag.NArg() == 0 {
-		log.Fatal("usage: import [-dry-run] scraped.json...")
+		log.Fatal("usage: import [-dry-run] [-update] scraped.json...")
 	}
 	var db *pgxpool.Pool
 	if !*dryRun {
@@ -35,7 +36,7 @@ func main() {
 		defer db.Close()
 	}
 
-	added, existing, skipped := 0, 0, 0
+	added, updated, existing, skipped := 0, 0, 0, 0
 	for _, path := range flag.Args() {
 		data, err := os.ReadFile(path)
 		if err != nil {
@@ -58,15 +59,18 @@ func main() {
 				continue
 			}
 			ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
-			ok, err := problems.Import(ctx, db, in)
+			result, err := problems.Import(ctx, db, in, *update)
 			cancel()
 			switch {
 			case err != nil:
 				log.Printf("skip %s: %v", p.Slug, err)
 				skipped++
-			case ok:
+			case result == problems.Added:
 				log.Printf("added %s", in.Slug)
 				added++
+			case result == problems.Updated:
+				log.Printf("updated %s", in.Slug)
+				updated++
 			default:
 				log.Printf("exists %s", in.Slug)
 				existing++
@@ -77,5 +81,5 @@ func main() {
 		log.Printf("%d would be imported, %d skipped", added, skipped)
 		return
 	}
-	log.Printf("%d added, %d already there, %d skipped", added, existing, skipped)
+	log.Printf("%d added, %d updated, %d already there, %d skipped", added, updated, existing, skipped)
 }
