@@ -7,6 +7,7 @@ import { ActivityHeatmap } from "./ActivityHeatmap";
 import { AdaptivePractice } from "./AdaptivePractice";
 import { RecentViewsPanel } from "./RecentViewsPanel";
 import { useAttempts } from "./attempts";
+import { TopicCoveragePanel } from "./TopicCoveragePanel";
 import { WeeklyGoalCard } from "./WeeklyGoalCard";
 import "./ProgressPage.css";
 
@@ -17,6 +18,7 @@ const day = new Intl.DateTimeFormat(undefined, { month: "short", day: "numeric" 
 export function ProgressPage() {
   const { problems, topics, solved } = usePractice();
   const history = useAttempts();
+  const attempted = useMemo(() => new Set(Object.keys(history).filter((id) => history[id].attempts > 0)), [history]);
 
   const review = useMemo(() => {
     const byDifficulty = { easy: [0, 0], medium: [0, 0], hard: [0, 0] };
@@ -74,6 +76,8 @@ export function ProgressPage() {
       <AdaptivePractice problems={problems} onSelectProblem={(id) => navigate(`/problems/${id}`)} />
 
       <RecentViewsPanel />
+
+      <TopicCoveragePanel problems={problems} solved={solved} attempted={attempted} />
 
       <h2>Solved by difficulty</h2>
       <table className="plain-table review-table">
