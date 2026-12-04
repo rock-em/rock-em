@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { NOTE_LIMIT, noteKey, noteTemplate, readNote, saveNote } from "./studyNotes";
+import { NOTE_LIMIT, noteKey, noteTemplate, readNote, saveNote } from "./studyNotesStorage";
 
 afterEach(() => {
   vi.restoreAllMocks();
