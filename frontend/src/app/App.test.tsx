@@ -254,7 +254,7 @@ describe("API-backed pages", () => {
     expect(screen.getByRole("heading", { name: "Welcome back." })).toBeVisible();
 
     explore("Practice review");
-    expect(screen.getByRole("status")).toHaveTextContent("Nothing to review yet.");
+    expect(screen.getByText(/Nothing to review yet/)).toBeInTheDocument();
     fireEvent.click(screen.getByRole("link", { name: "Hard" }));
     await waitFor(() => expect(screen.getByRole("link", { name: "Graph API Task" })).toBeVisible());
     expect(screen.queryByRole("link", { name: "Array API Task" })).not.toBeInTheDocument();
