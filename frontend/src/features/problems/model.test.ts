@@ -77,9 +77,10 @@ describe("fromDetail", () => {
       indentUnit: "  ",
     } as ProblemDetail;
 
-    expect(fromDetail(detail).output).toEqual({ index: 0, prefix: true });
+    expect(fromDetail(detail).output).toEqual({ index: 0, name: "nums", prefix: true });
     expect(fromDetail({ ...detail, signature: { ...detail.signature, returns: "void" } }).output).toEqual({
       index: 0,
+      name: "nums",
       prefix: false,
     });
   });

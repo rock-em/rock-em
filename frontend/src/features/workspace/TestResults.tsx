@@ -1,7 +1,9 @@
-import { formatValue, type TestResult } from "./runner";
+import { formatValue, outputLabel, type Output, type TestResult } from "./runner";
 
-export function TestResults({ results }: { results: TestResult[] }) {
+export function TestResults({ results, output }: { results: TestResult[]; output?: Output }) {
   const passed = results.filter((result) => result.passed).length;
+  const label = outputLabel(output);
+  const suffix = label ? ` (${label})` : "";
   return (
     <div className="test-results">
       <h2>
@@ -19,7 +21,7 @@ export function TestResults({ results }: { results: TestResult[] }) {
             Input: <code>{formatValue(result.input)}</code>
           </div>
           <div>
-            Expected: <code>{formatValue(result.expected)}</code>
+            Expected{suffix}: <code>{formatValue(result.expected)}</code>
           </div>
           {result.error ? (
             <div>
@@ -27,7 +29,7 @@ export function TestResults({ results }: { results: TestResult[] }) {
             </div>
           ) : (
             <div>
-              Received: <code>{formatValue(result.actual)}</code>
+              Received{suffix}: <code>{formatValue(result.actual)}</code>
             </div>
           )}
         </div>

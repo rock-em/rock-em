@@ -83,7 +83,7 @@ export function SolutionPanel({ problem, languages, onLanguageChange }: Props) {
           {visible.message}
         </p>
       )}
-      {visible?.results && <TestResults results={visible.results} />}
+      {visible?.results && <TestResults results={visible.results} output={problem.output} />}
       <p className="runner-note">
         {problem.language === "javascript"
           ? "Local sample runner: compares JSON return values exactly. Custom data structures and alternate valid outputs need a full judge."

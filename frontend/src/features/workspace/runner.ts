@@ -9,7 +9,7 @@ export function compareKey(value: unknown, unordered: boolean): string {
   return JSON.stringify(value);
 }
 
-export type Output = { index: number; prefix: boolean };
+export type Output = { index: number; name: string; prefix: boolean };
 
 // In-place problems are checked on the changed argument, or its first k items
 // when the solution returns k.
@@ -87,6 +87,12 @@ export function runTests(
     });
     iframe.srcdoc = sandboxSource(payload.replace(/</g, "\\u003c"));
   });
+}
+
+// What an in-place problem's expected and received values refer to.
+export function outputLabel(output?: Output): string | undefined {
+  if (!output) return undefined;
+  return output.prefix ? `first k items of ${output.name}` : `${output.name} after the call`;
 }
 
 export function allPassed(results: TestResult[], expectedCount: number) {

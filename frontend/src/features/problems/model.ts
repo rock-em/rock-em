@@ -47,7 +47,7 @@ const show = (value: unknown) => JSON.stringify(value);
 function outputOf(signature: ProblemDetail["signature"]): Output | undefined {
   const index = signature.params.findIndex((param) => param.name === signature.output);
   if (index < 0) return undefined;
-  return { index, prefix: signature.returns !== "void" };
+  return { index, name: signature.params[index].name, prefix: signature.returns !== "void" };
 }
 
 export function fromDetail(detail: ProblemDetail): Problem {

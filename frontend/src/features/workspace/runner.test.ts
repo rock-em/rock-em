@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { allPassed, checkedValue, compareKey, formatValue } from "./runner";
+import { allPassed, checkedValue, compareKey, formatValue, outputLabel } from "./runner";
 
 describe("compareKey", () => {
   it("compares exactly by default", () => {
@@ -19,11 +19,19 @@ describe("checkedValue", () => {
   });
 
   it("checks the changed argument for void solutions", () => {
-    expect(checkedValue(undefined, [[1, 2, 3], 3], { index: 0, prefix: false })).toEqual([1, 2, 3]);
+    expect(checkedValue(undefined, [[1, 2, 3], 3], { index: 0, name: "nums", prefix: false })).toEqual([1, 2, 3]);
   });
 
   it("checks the first k items when the solution returns k", () => {
-    expect(checkedValue(2, [[2, 2, 3, 3], 3], { index: 0, prefix: true })).toEqual([2, 2]);
+    expect(checkedValue(2, [[2, 2, 3, 3], 3], { index: 0, name: "nums", prefix: true })).toEqual([2, 2]);
+  });
+});
+
+describe("outputLabel", () => {
+  it("says which argument an in-place answer comes from", () => {
+    expect(outputLabel()).toBeUndefined();
+    expect(outputLabel({ index: 0, name: "nums1", prefix: false })).toBe("nums1 after the call");
+    expect(outputLabel({ index: 0, name: "nums", prefix: true })).toBe("first k items of nums");
   });
 });
 
