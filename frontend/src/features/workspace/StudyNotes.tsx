@@ -1,5 +1,5 @@
 import { useId, useState } from "react";
-import { NOTE_LIMIT, noteTemplate, readNote, saveNote } from "./studyNotes";
+import { NOTE_LIMIT, noteTemplate, readNote, saveNote } from "./studyNotesStorage";
 import "./StudyNotes.css";
 
 export function StudyNotes({ problemId }: { problemId: string }) {
