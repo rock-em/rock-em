@@ -1,0 +1,114 @@
+.study-notes {
+  margin: 20px 0;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: var(--color-surface);
+  overflow: hidden;
+}
+
+.study-notes > summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px;
+  cursor: pointer;
+  font-weight: 700;
+  list-style: none;
+}
+
+.study-notes > summary::-webkit-details-marker {
+  display: none;
+}
+
+.study-notes > summary::before {
+  content: "+";
+  width: 16px;
+  color: var(--color-muted);
+  font-size: 18px;
+  line-height: 1;
+}
+
+.study-notes[open] > summary::before {
+  content: "−";
+}
+
+.study-notes-summary {
+  margin-left: auto;
+  color: var(--color-muted);
+  font-weight: 400;
+  font-size: 12px;
+}
+
+.study-notes-body {
+  padding: 12px;
+  border-top: 1px solid var(--color-border);
+}
+
+.study-notes-toolbar,
+.study-notes-confirm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--color-muted);
+}
+
+.study-notes-toolbar label {
+  margin-right: auto;
+  color: var(--color-text);
+  font-weight: 700;
+}
+
+.study-notes textarea {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 120px;
+  margin: 8px 0 12px;
+  padding: 10px;
+  resize: vertical;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 5px;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font: inherit;
+  line-height: 1.5;
+}
+
+.study-notes button {
+  padding: 5px 9px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 4px;
+  background: transparent;
+  color: var(--color-text);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.study-notes button:hover:not(:disabled) {
+  background: var(--color-surface-strong);
+}
+
+.study-notes button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.study-notes :is(button, textarea, summary):focus-visible {
+  outline: 2px solid var(--color-text);
+  outline-offset: 2px;
+}
+
+.study-notes-confirm {
+  margin-top: 10px;
+  padding: 8px;
+  border: 1px solid var(--color-border);
+  color: var(--color-text);
+}
+
+.study-notes .study-notes-status {
+  margin: 9px 0 0;
+  color: var(--color-muted);
+  font-size: 12px;
+}

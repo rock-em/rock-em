@@ -81,7 +81,8 @@ func Convert(p Problem) (problems.Input, error) {
 	in.Slug = p.Slug
 	in.Title = p.Title
 	in.Difficulty = strings.ToLower(p.Difficulty)
-	in.ShortDescription = shorten(strings.SplitN(statement, "\n\n", 2)[0], 200)
+	// The summary is shown as plain text, so it drops the inline code marks.
+	in.ShortDescription = shorten(strings.ReplaceAll(strings.SplitN(statement, "\n\n", 2)[0], "`", ""), 200)
 	in.Description = statement
 	if followUp != "" {
 		in.Description += "\n\n" + followUp
@@ -104,6 +105,7 @@ func Convert(p Problem) (problems.Input, error) {
 // since it's the only snippet with type hints we can map directly.
 func signature(code string) (problems.Signature, error) {
 	var sig problems.Signature
+	code = stripComments(code)
 	if strings.Contains(code, "class Solution") && strings.Count(code, "def ") > 1 {
 		return sig, errors.New("more than one method")
 	}
@@ -153,7 +155,25 @@ func inPlaceParam(code string, params []problems.Param) string {
 	return found
 }
 
+// stripComments drops comment lines, such as the commented-out ListNode and
+// TreeNode definitions LeetCode puts above class Solution.
+func stripComments(code string) string {
+	var kept []string
+	for _, line := range strings.Split(code, "\n") {
+		if !strings.HasPrefix(strings.TrimSpace(line), "#") {
+			kept = append(kept, line)
+		}
+	}
+	return strings.Join(kept, "\n")
+}
+
 func pyType(t string) (string, bool) {
+	// newer snippets write `X | None` instead of `Optional[X]`
+	if inner, ok := strings.CutSuffix(t, " | None"); ok {
+		t = "Optional[" + strings.TrimSpace(inner) + "]"
+	} else if inner, ok := strings.CutPrefix(t, "None | "); ok {
+		t = "Optional[" + strings.TrimSpace(inner) + "]"
+	}
 	if inner, ok := unwrap(t, "Optional"); ok {
 		// only nodes can be null in the test format
 		if inner == "ListNode" || inner == "TreeNode" {
@@ -280,7 +300,8 @@ func exampleTest(testcase, example, prefix string) (problems.Test, error) {
 	if !ok {
 		return test, errors.New("no output")
 	}
-	output := strings.TrimSpace(strings.SplitN(after, "\n", 2)[0])
+	// The scraper marks inline code with backticks, which aren't part of the value.
+	output := strings.TrimSpace(strings.ReplaceAll(strings.SplitN(after, "\n", 2)[0], "`", ""))
 	if prefix != "" {
 		var err error
 		if output, err = firstK(output, prefix); err != nil {

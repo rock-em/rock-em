@@ -16,10 +16,11 @@ import (
 
 func main() {
 	dryRun := flag.Bool("dry-run", false, "only report what would be imported")
-	update := flag.Bool("update", false, "refresh problems from earlier imports that haven't been edited since")
+	update := flag.Bool("update", false, "also rewrite the description, constraints and explanations of problems already imported")
+	replace := flag.Bool("replace", false, "fully replace problems from earlier imports that haven't been edited since")
 	flag.Parse()
 	if flag.NArg() == 0 {
-		log.Fatal("usage: import [-dry-run] [-update] scraped.json...")
+		log.Fatal("usage: import [-dry-run] [-update] [-replace] scraped.json...")
 	}
 	var db *pgxpool.Pool
 	if !*dryRun {
@@ -30,13 +31,17 @@ func main() {
 		ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 		defer cancel()
 		var err error
-		if db, err = pgxpool.New(ctx, url); err != nil || db.Ping(ctx) != nil {
-			log.Fatal("could not connect to database")
+		// pgx masks the password in both of these errors
+		if db, err = pgxpool.New(ctx, url); err != nil {
+			log.Fatalf("invalid DATABASE_URL: %v", err)
+		}
+		if err = db.Ping(ctx); err != nil {
+			log.Fatalf("could not connect to database: %v", err)
 		}
 		defer db.Close()
 	}
 
-	added, updated, existing, skipped := 0, 0, 0, 0
+	added, existing, updated, skipped := 0, 0, 0, 0
 	for _, path := range flag.Args() {
 		data, err := os.ReadFile(path)
 		if err != nil {
@@ -59,18 +64,22 @@ func main() {
 				continue
 			}
 			ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
-			result, err := problems.Import(ctx, db, in, *update)
+			result, err := problems.Import(ctx, db, in, *replace)
+			refreshed := result == problems.Updated
+			if err == nil && result == problems.Exists && *update {
+				refreshed, err = problems.RefreshText(ctx, db, in)
+			}
 			cancel()
 			switch {
+			case err == nil && refreshed:
+				log.Printf("updated %s", in.Slug)
+				updated++
 			case err != nil:
 				log.Printf("skip %s: %v", p.Slug, err)
 				skipped++
 			case result == problems.Added:
 				log.Printf("added %s", in.Slug)
 				added++
-			case result == problems.Updated:
-				log.Printf("updated %s", in.Slug)
-				updated++
 			default:
 				log.Printf("exists %s", in.Slug)
 				existing++

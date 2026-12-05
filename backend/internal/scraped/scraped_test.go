@@ -45,7 +45,7 @@ func TestConvertTwoSum(t *testing.T) {
 	if strings.Contains(in.Description, "Example 1") || strings.Contains(in.Description, "Constraints:") || !strings.Contains(in.Description, "Follow-up:") {
 		t.Fatalf("description = %q", in.Description)
 	}
-	if len(in.Constraints) != 4 || in.Constraints[0] != "2 <= nums.length <= 10^4" {
+	if len(in.Constraints) != 4 || in.Constraints[0] != "`2 <= nums.length <= 10^4`" {
 		t.Fatalf("constraints = %q", in.Constraints)
 	}
 }
@@ -120,6 +120,10 @@ func TestPyType(t *testing.T) {
 		"Optional[int]":            "",
 		"dict[str, int]":           "",
 		"List[Optional[TreeNode]]": "TreeNode[]",
+		"ListNode | None":          "ListNode",
+		"None | TreeNode":          "TreeNode",
+		"list[TreeNode | None]":    "TreeNode[]",
+		"int | None":               "",
 	}
 	for in, want := range cases {
 		got, ok := pyType(in)
@@ -131,6 +135,20 @@ func TestPyType(t *testing.T) {
 	}
 }
 
+func TestSignatureIgnoresCommentedNodeDefinition(t *testing.T) {
+	code := "# Definition for singly-linked list.\n# class ListNode:\n#     def __init__(self, val=0, next=None):\n#         self.val = val\n#         self.next = next\nclass Solution:\n    def addTwoNumbers(self, l1: ListNode | None, l2: ListNode | None) -> ListNode | None:\n        \n"
+	sig, err := signature(code)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if sig.Function != "addTwoNumbers" || sig.Returns != "ListNode" || len(sig.Params) != 2 || sig.Params[1].Type != "ListNode" {
+		t.Fatalf("signature = %+v", sig)
+	}
+	if _, err := signature("class Solution:\n    def a(self) -> int:\n    def b(self) -> int:\n"); err == nil {
+		t.Fatal("two real methods should still be rejected")
+	}
+}
+
 func TestSignatureSplitsNestedTypes(t *testing.T) {
 	sig, err := signature("class Solution:\n    def f(self, a: List[List[int]], b: str) -> bool:\n")
 	if err != nil {
@@ -138,5 +156,28 @@ func TestSignatureSplitsNestedTypes(t *testing.T) {
 	}
 	if len(sig.Params) != 2 || sig.Params[0].Type != "int[][]" || sig.Params[1].Name != "b" || sig.Returns != "bool" {
 		t.Fatalf("signature = %+v", sig)
+	}
+}
+
+func TestConvertKeepsInlineCodeMarks(t *testing.T) {
+	in, err := Convert(sample(t)["two-sum"])
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(in.Description, "an array of integers `nums` and an integer `target`") {
+		t.Fatalf("description = %q", in.Description)
+	}
+	if strings.Contains(in.ShortDescription, "`") {
+		t.Fatalf("short description = %q", in.ShortDescription)
+	}
+}
+
+func TestExampleTestReadsMarkedOutput(t *testing.T) {
+	test, err := exampleTest("[1,2]", "Input: nums = [1,2]\nOutput: `3`\nExplanation: `1 + 2` is 3.", "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if string(test.Expected) != "3" || test.Explanation != "`1 + 2` is 3." {
+		t.Fatalf("test = %+v", test)
 	}
 }

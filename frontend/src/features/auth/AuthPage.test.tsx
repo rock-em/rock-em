@@ -8,7 +8,7 @@ vi.mock("../problems/ChromeSculpture", () => ({ ChromeSculpture: () => null }));
 const user = { id: 1, displayName: "Sam Rivers", role: "admin", email: "sam@example.com" };
 const guest = {
   "/api/auth/me": () => jsonResponse({ error: "unauthorized" }, 401),
-  "/api/problems": () => jsonResponse([]),
+  "/api/catalog": () => jsonResponse({ topics: [], problems: [] }),
 };
 
 function open(path: string, routes: Parameters<typeof routedFetch>[0] = {}) {
@@ -49,7 +49,7 @@ describe("AuthPage", () => {
       "/api/auth/login": () => jsonResponse(user),
       "/api/auth/logout": () => new Response(null, { status: 204 }),
     });
-    await fillAndSubmit({ Email: user.email, Password: "test-password" }, "Sign in →");
+    await fillAndSubmit({ Email: user.email, Password: "test-password" }, "Sign in");
     await waitFor(() => expect(window.location.pathname).toBe("/"));
     fireEvent.click(screen.getByText(user.displayName, { selector: ".profile-name" }));
     expect(screen.getByText(user.email)).toBeVisible();
