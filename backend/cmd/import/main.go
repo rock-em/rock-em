@@ -17,9 +17,10 @@ import (
 func main() {
 	dryRun := flag.Bool("dry-run", false, "only report what would be imported")
 	update := flag.Bool("update", false, "also rewrite the description, constraints and explanations of problems already imported")
+	replace := flag.Bool("replace", false, "fully replace problems from earlier imports that haven't been edited since")
 	flag.Parse()
 	if flag.NArg() == 0 {
-		log.Fatal("usage: import [-dry-run] [-update] scraped.json...")
+		log.Fatal("usage: import [-dry-run] [-update] [-replace] scraped.json...")
 	}
 	var db *pgxpool.Pool
 	if !*dryRun {
@@ -63,9 +64,9 @@ func main() {
 				continue
 			}
 			ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
-			ok, err := problems.Import(ctx, db, in)
-			refreshed := false
-			if err == nil && !ok && *update {
+			result, err := problems.Import(ctx, db, in, *replace)
+			refreshed := result == problems.Updated
+			if err == nil && result == problems.Exists && *update {
 				refreshed, err = problems.RefreshText(ctx, db, in)
 			}
 			cancel()
@@ -76,7 +77,7 @@ func main() {
 			case err != nil:
 				log.Printf("skip %s: %v", p.Slug, err)
 				skipped++
-			case ok:
+			case result == problems.Added:
 				log.Printf("added %s", in.Slug)
 				added++
 			default:

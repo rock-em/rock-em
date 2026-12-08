@@ -1,10 +1,11 @@
 import type { Problem } from "../problems/model";
 import { Pane } from "./Pane";
-import { formatValue } from "./runner";
+import { formatValue, outputLabel } from "./runner";
 import { TestResults } from "./TestResults";
 import type { Run } from "./useSolution";
 
 export function TestPane({ problem, run, running }: { problem: Problem; run: Run | null; running: boolean }) {
+  const label = outputLabel(problem.output);
   return (
     <Pane
       id="tests"
@@ -23,7 +24,7 @@ export function TestPane({ problem, run, running }: { problem: Problem; run: Run
           </p>
         )}
         {run?.results ? (
-          <TestResults results={run.results} />
+          <TestResults results={run.results} output={problem.output} />
         ) : (
           problem.tests.map((test, index) => (
             <div className="test-case" key={index}>
@@ -32,7 +33,7 @@ export function TestPane({ problem, run, running }: { problem: Problem; run: Run
                 Input: <code>{formatValue(test.input)}</code>
               </div>
               <div>
-                Expected: <code>{formatValue(test.expected)}</code>
+                Expected{label ? ` (${label})` : ""}: <code>{formatValue(test.expected)}</code>
               </div>
             </div>
           ))

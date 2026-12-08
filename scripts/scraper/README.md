@@ -60,11 +60,14 @@ Premium problems are skipped by default, because without a premium session the A
 go run ./cmd/import ../scripts/scraper/sample.json
 go run ./cmd/import -dry-run problems.json   # just report what would be imported
 go run ./cmd/import -update problems.json    # also rewrite the wording of problems already imported
+go run ./cmd/import -replace problems.json   # fully replace imported problems nobody has edited
 ```
 
-Each problem gets its signature from the `python3` snippet and its example tests from `example_testcases`, paired with the `Output:` lines in the description. Problems that can't be checked with plain input/output tests are skipped with a reason: in-place edits, custom judges, design classes and unsupported types. Slugs that already exist are left untouched, so rerunning an import is safe.
+Each problem gets its signature from the `python3` snippet and its example tests from `example_testcases`, paired with the `Output:` lines in the description. In-place problems are imported too: a method that returns `None` is checked on the argument its docstring says to modify, and the common "return k, then check the first k items of nums" custom judge is checked on those k items. Anything else is skipped with a reason, like other custom judges, design classes and unsupported types. Slugs that already exist are left untouched, so rerunning an import is safe.
 
 With `-update`, a problem that already exists has its description, summary, constraints and example explanations rewritten from the file. Its signature, tests, topics and starter code are not touched, and problems created by an account are skipped.
+
+With `-replace`, a problem from an earlier import is replaced completely, signature and tests included, which picks up fixes to the importer itself. It only touches problems that haven't been edited since they were imported (an `-update` doesn't count as an edit), so the seeded catalog, anything an admin created and anything edited by hand are left alone. Problems imported before the `imported_at` column existed aren't covered.
 
 ## Tests
 
